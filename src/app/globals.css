@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #faf8f5;
+  --foreground: #172026;
+  --brand-emerald: #0f4c45;
+  --brand-emerald-dark: #0a3530;
+  --brand-terracotta: #d96b27;
+  --surface: #ffffff;
+  --muted: #5b6870;
+  --border: #e5e2dc;
+}
+
+html.dark {
+  --background: #0d1418;
+  --foreground: #eef2f5;
+  --surface: #151f26;
+  --muted: #98a6b0;
+  --border: #25333c;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Global dark mode surface & text harmony */
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #151f26 !important;
+}
+
+html.dark .bg-\[\#FAF8F5\],
+html.dark .bg-\[\#F4F5F7\] {
+  background-color: #0d1418 !important;
+}
+
+html.dark .bg-\[\#ECE9E2\] {
+  background-color: #1e2a33 !important;
+}
+
+html.dark .text-\[\#172026\],
+html.dark .text-\[\#434E55\] {
+  color: #eef2f5 !important;
+}
+
+html.dark .text-\[\#5B6870\] {
+  color: #9baab5 !important;
+}
+
+html.dark .border-\[\#E5E2DC\],
+html.dark .border-\[\#F0EDE7\] {
+  border-color: #26343d !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #eef2f5;
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+html.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.14) !important;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-950 {
+  color: #fcd34d !important;
+}
+
+html.dark .text-red-700,
+html.dark .text-red-800 {
+  color: #fca5a5 !important;
+}

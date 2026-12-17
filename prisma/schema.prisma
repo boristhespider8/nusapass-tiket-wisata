@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum Role {
+  pelanggan
+  admin
+  petugas_gate
+}
+
+enum StatusPesanan {
+  MENUNGGU_BAYAR
+  LUNAS
+  DIBATALKAN
+  KEDALUWARSA
+}
+
+enum StatusBayar {
+  PENDING
+  LUNAS
+  GAGAL
+  REFUNDED
+}
+
+enum StatusTiket {
+  AKTIF
+  TERPAKAI
+  DIBATALKAN
+  KEDALUWARSA
+}
+
+enum StatusRefund {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+}
+
+model User {
+  id_user      Int         @id @default(autoincrement())
+  nama_lengkap String
+  email        String      @unique
+  password     String
+  no_hp        String
+  role         Role        @default(pelanggan)
+  createdAt    DateTime    @default(now())
+
+  pemesanan       Pemesanan[]
+  tiketDivalidasi ETicket[]   @relation("PetugasValidasi")
+
+  @@map("users")
+}
+
+model ObjekWisata {
+  id_wisata        Int      @id @default(autoincrement())
+  nama_wisata      String
+  alamat_lokasi    String
+  deskripsi        String
+  jam_buka         String
+  jam_tutup        String
+  hari_operasional String
+  hari_libur       String   @default("")
+  kategori_wisata  String
+  gambar_url       String
+  fasilitas        String
+  status_aktif     Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  kategoriTiket KategoriTiket[]
+
+  @@map("objek_wisata")
+}
+
+model KategoriTiket {
+  id_kategori      Int    @id @default(autoincrement())
+  id_wisata        Int
+  nama_kategori    String
+  harga_tiket      Float
+  kapasitas_harian Int
+  keterangan       String
+
+  objekWisata     ObjekWisata       @relation(fields: [id_wisata], references: [id_wisata], onDelete: Cascade)
+  detailPemesanan DetailPemesanan[]
+
+  @@index([id_wisata])
+  @@map("kategori_tiket")
+}
+
+model Pemesanan {
+  id_pemesanan   Int           @id @default(autoincrement())
+  id_user        Int
+  kode_booking   String        @unique
+  tgl_pemesanan  DateTime      @default(now())
+  tgl_kunjungan  DateTime
+  batas_bayar    DateTime
+  biaya_layanan  Float         @default(0)
+  total_harga    Float
+  status_pesanan StatusPesanan @default(MENUNGGU_BAYAR)
+
+  user             User              @relation(fields: [id_user], references: [id_user])
+  detailPemesanan  DetailPemesanan[]
+  pembayaran       Pembayaran?
+  pembatalanRefund PembatalanRefund?
+
+  @@index([id_user])
+  @@index([tgl_kunjungan])
+  @@index([status_pesanan])
+  @@map("pemesanan")
+}
+
+model DetailPemesanan {
+  id_detail    Int   @id @default(autoincrement())
+  id_pemesanan Int
+  id_kategori  Int
+  jumlah_tiket Int
+  harga_satuan Float
+  subtotal     Float
+
+  pemesanan     Pemesanan     @relation(fields: [id_pemesanan], references: [id_pemesanan], onDelete: Cascade)
+  kategoriTiket KategoriTiket @relation(fields: [id_kategori], references: [id_kategori])
+  eTickets      ETicket[]
+
+  @@index([id_pemesanan])
+  @@index([id_kategori])
+  @@map("detail_pemesanan")
+}
+
+model Pembayaran {
+  id_pembayaran Int         @id @default(autoincrement())
+  id_pemesanan  Int         @unique
+  metode_bayar  String
+  nominal_bayar Float
+  waktu_bayar   DateTime?
+  status_bayar  StatusBayar @default(PENDING)
+
+  pemesanan Pemesanan @relation(fields: [id_pemesanan], references: [id_pemesanan], onDelete: Cascade)
+
+  @@map("pembayaran")
+}
+
+model ETicket {
+  id_eticket     Int         @id @default(autoincrement())
+  id_detail      Int
+  kode_qr        String      @unique
+  status_tiket   StatusTiket @default(AKTIF)
+  waktu_validasi DateTime?
+  id_petugas     Int?
+
+  detailPemesanan DetailPemesanan @relation(fields: [id_detail], references: [id_detail], onDelete: Cascade)
+  petugas         User?           @relation("PetugasValidasi", fields: [id_petugas], references: [id_user])
+
+  @@index([id_detail])
+  @@index([status_tiket])
+  @@map("e_ticket")
+}
+
+model PembatalanRefund {
+  id_refund       Int          @id @default(autoincrement())
+  id_pemesanan    Int          @unique
+  alasan_batal    String
+  nominal_refund  Float
+  tgl_pengajuan   DateTime     @default(now())
+  status_refund   StatusRefund @default(MENUNGGU)
+  rekening_tujuan String
+  catatan_admin   String?
+
+  pemesanan Pemesanan @relation(fields: [id_pemesanan], references: [id_pemesanan], onDelete: Cascade)
+
+  @@map("pembatalan_refund")
+}
