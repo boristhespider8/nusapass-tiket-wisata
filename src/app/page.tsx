@@ -171,7 +171,7 @@ export default async function HomePage({
       {/* Cara Pesan */}
       <section
         id="cara-pesan"
-        className="border-y border-[#E5E2DC] bg-white py-14"
+        className="scroll-mt-24 border-y border-[#E5E2DC] bg-white py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">

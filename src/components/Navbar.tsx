@@ -48,6 +48,42 @@ export function Navbar({ initialUser = null }: { initialUser?: SessionUser | nul
     };
   }, [initialUser]);
 
+  useEffect(() => {
+    if (pathname !== "/" || window.location.hash !== "#cara-pesan") return;
+    let attempts = 0;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    const tryScroll = () => {
+      const el = document.getElementById("cara-pesan");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (attempts < 20) {
+        attempts += 1;
+        timerId = setTimeout(tryScroll, 50);
+      }
+    };
+    timerId = setTimeout(tryScroll, 50);
+    return () => {
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [pathname]);
+
+  function handleNavClick(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) {
+    setMobileOpen(false);
+    if (href === "/#cara-pesan" && pathname === "/") {
+      e.preventDefault();
+      window.history.replaceState(null, "", "/#cara-pesan");
+      const el = document.getElementById("cara-pesan");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setFetchedUser(null);
@@ -91,6 +127,7 @@ export function Navbar({ initialUser = null }: { initialUser?: SessionUser | nul
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
                 className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
                   active
                     ? "bg-[#0F4C45]/10 text-[#0F4C45]"
@@ -200,7 +237,7 @@ export function Navbar({ initialUser = null }: { initialUser?: SessionUser | nul
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => setMobileOpen(false)}
+              onClick={(e) => handleNavClick(e, item.href)}
               className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#172026] hover:bg-[#FAF8F5]"
             >
               {item.label}
